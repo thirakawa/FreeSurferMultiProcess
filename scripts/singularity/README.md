@@ -42,6 +42,12 @@ scripts/singularity/check_status.sh /shared_datasets/BrainMRIDatasets/fs_output/
   `/shared_datasets/BrainMRIDatasets/fs_output/openBHB/<split>/freesurfer_<ver>/` (共有ストレージ)。
 - 被験者はラウンドロビンで分ける (同じサイトの被験者が1ノードに偏らないように)。
 - 投入時に、完了済みの被験者 (と、`RETRY_TIMEOUT=1` でなければ時間切れの被験者) はリストから除く。
+- 失敗した被験者の一部だけを、オプションを変えてやり直すときは `FAILED_PATTERN` / `SUBJECTS_FILE` で絞る。例 (Talairach のチェックで失敗した人を `-notal-check` で):
+  ```bash
+  FAILED_PATTERN='Talairach failed' RECON_FLAGS='-all -notal-check' NUM_NODES=2 CPUS_PER_NODE=48 \
+    EXCLUDE_NODES=node01,node02,node03,node04 scripts/singularity/submit_openbhb_train_7.4.1.sh
+  ```
+  前回のログは被験者の `scripts/prev_<日時>/` に退避され、既存の結果から `recon-all -s <sub>` でやり直す。
   途中で止まった・失敗した被験者は、同じスクリプトをもう一度実行すれば残りだけが投入される。
 - 同名のジョブ (`fs<ver>_openBHB_train`) が投入済み・実行中なら、二重処理を防ぐため投入を中止する (`FORCE_SUBMIT=1` で無視)。
 - 配列タスクが制限時間 (`TIME_LIMIT`, 既定 7日) で止められた場合、処理中だった被験者は次回の投入で最初からやり直しになる。
@@ -82,6 +88,8 @@ Slurm 用のパラメータ (環境変数で上書き。`submit_openbhb_train_<v
 | `JOB_TIMEOUT` | `24h` | 1被験者の制限時間 (`90m`, `36h`, `2d` など。`0` で無制限)。過ぎたら止めて `scripts/recon-all.timeout` を作る |
 | `RETRY_TIMEOUT` | `0` | 1 なら、前回時間切れになった被験者もやり直す (既定ではリストから除く) |
 | `LIMIT` | `0` | 0 なら全員。N > 0 なら先頭 N 人のみ (テスト用) |
+| `SUBJECTS_FILE` | (空) | 被験者 ID のリスト (1行1人)。指定するとその被験者だけを対象にする (完了済みは除く) |
+| `FAILED_PATTERN` | (空) | 指定すると、失敗した (`recon-all.error` がある) 被験者のうち `recon-all.log` がこの正規表現 (`grep -E`) に合う人だけを対象にする |
 | `DRY_RUN` | `0` | 1 なら投入せず、分割結果と sbatch コマンドを表示するだけ |
 | `FS_LICENSE_FILE` | `fs_license/license.txt` | ライセンスファイル |
 
@@ -94,6 +102,7 @@ Slurm 用のパラメータ (環境変数で上書き。`submit_openbhb_train_<v
 - Slurm の CPU 数は論理コア (ハイパースレッド込み)。
 - 出力先 (`/shared_datasets`) に書き込めないノードに割り当てられると、ログも残らず即 FAILED (`sacct` の ExitCode `0:53`) になる
   (2026-11-24 に node02 で発生、修正済み)。その場合は `EXCLUDE_NODES` でそのノードを除外して再投入する。
+- 配列タスクの終了コード (`sacct` の ExitCode): 担当の全員を処理し終えたら、被験者の失敗・時間切れがあっても `0:0` (COMPLETED)。全員を処理する前に止まったときだけ 0 以外 (FAILED)。被験者ごとの結果は `slurm/*.out` の Exitval 集計と `check_status.sh` で確認する
 - `srun` は interactive パーティションでしか使えないので、ジョブ内では `singularity exec` を直接呼んでいる。
 
 

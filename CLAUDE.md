@@ -63,8 +63,8 @@ Docker 版とは別のサーバー (Slurm クラスタ `mprg-cluster-master`) �
 
 | ファイル | 役割 |
 |---|---|
-| `submit_openbhb_train_<ver>.sh` | 入口。バージョンごとの既定値 (ノード数、CPU 数、`MEM_PER_JOB` など) を設定して `submit_recon.sh` を呼ぶ |
-| `submit_recon.sh` | マスターで実行。被験者を列挙し、完了済みを除き、`NUM_NODES` 個のリストにラウンドロビンで分けて `sbatch --array` で投入する |
+| `submit_openbhb_<split>_<ver>.sh` | 入口。バージョンごとの既定値 (ノード数、CPU 数、`MEM_PER_JOB` など) を設定して `submit_recon.sh` を呼ぶ (train は 6.0 / 7.4.1 / 8.2.0、val は 7.4.1) |
+| `submit_recon.sh` | マスターで実行。被験者を列挙し、完了済みを除き、`NUM_NODES` 個のリストにラウンドロビンで分けて `sbatch --array` で投入する。`FAILED_PATTERN` / `SUBJECTS_FILE` で一部の被験者だけに絞れる |
 | `recon_array_job.sh` | 配列タスク1つ (1ノード) の処理。担当リストを `singularity exec ... parallel` で処理する |
 | `recon_worker.sh` | 被験者1人分の recon-all (Singularity 版専用。`hostname` の代わりを用意する点が Docker 版と違う) |
 | `check_status.sh` | 状態の一覧 (Singularity 版専用。Slurm のジョブと照らして running / interrupted を判定する) |
@@ -100,6 +100,7 @@ Docker 版とは別のサーバー (Slurm クラスタ `mprg-cluster-master`) �
 - Slurm の CPU 数は論理コア (ハイパースレッド込み)。`-c 1` で `nproc` が 2 になる。
 - `srun` は interactive パーティションでしか使えない。ジョブスクリプト内では `srun` を使わず、`singularity exec` を直接呼ぶ。
 - `/home` は使用率 85%。大きな出力は `/shared_datasets` に置く。
+- node01〜04 (a6000_ada, 64 論理コア) は、48並列だと他のノードの 2〜3倍遅い (2026-11 の train 処理で node02 が 1人約 19時間になり、24時間の時間切れが出た)。大きな投入では `EXCLUDE_NODES=node01,node02,node03,node04` にする。
 - 2026-11-24 に node02 の `/shared_datasets` が読み取り専用 (ro) になっていた (管理者が修正済み)。あるノードから出力先に書けないと、Slurm の出力ファイルも作れず、ジョブは即 FAILED (ExitCode 0:53) になりログも残らない。
   その場合は `EXCLUDE_NODES` でそのノードを除外する。`recon_array_job.sh` は開始時に出力先へ書き込めるかを確認する。
 

@@ -53,8 +53,21 @@ rc=$?
 set -e
 
 # 終了コードの集計 (joblog の 7列目 Exitval)
+JOBLOG="$RUN_DIR/joblog/node_${ID}.txt"
 echo "[$(date '+%F %T')] parallel exit=$rc  (0 以外のジョブ数。内訳: Exitval 件数)"
-awk -F'\t' 'NR>1 {c[$7]++} END {for (k in c) printf "  Exitval %-4s %d\n", k, c[k]}' "$RUN_DIR/joblog/node_${ID}.txt" 2>/dev/null \
+awk -F'\t' 'NR>1 {c[$7]++} END {for (k in c) printf "  Exitval %-4s %d\n", k, c[k]}' "$JOBLOG" 2>/dev/null \
     | sort -k2,2n
 echo "  0=完了 / 124=時間切れで停止 / 3=前回時間切れのためスキップ / その他=失敗"
-exit "$rc"
+
+# タスク自体の終了コード:
+#   担当の全員を処理し終えた (joblog の行数 = リストの人数) なら、被験者の失敗・時間切れがあっても 0 で終わる
+#   (失敗は被験者ごとの問題で、上の集計と check_status.sh で確認する。sacct で FAILED と紛らわしく見えないように)。
+#   全員を処理する前に止まった (コンテナが起動しない、parallel 自体のエラーなど) ときは 0 以外で終わる。
+n_list=$(grep -c . "$LIST" || true)
+n_logged=$(awk 'NR>1' "$JOBLOG" 2>/dev/null | wc -l)
+if [ "$n_logged" -ge "$n_list" ]; then
+    echo "  担当 ${n_list}人をすべて処理した (被験者の失敗があってもタスクは成功扱い)"
+    exit 0
+fi
+echo "ERROR: 担当 ${n_list}人のうち ${n_logged}人しか処理していない (parallel exit=$rc)" >&2
+[ "$rc" -ne 0 ] && exit "$rc" || exit 1

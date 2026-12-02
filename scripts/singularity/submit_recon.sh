@@ -10,6 +10,8 @@
 #      配列タスク i が node_<i>.txt を担当し、ノード内では GNU Parallel で JOBS 人を同時に処理する
 #
 # 中断・失敗した被験者は、同じスクリプトを再実行すればもう一度リストに入る (完了済みは入らない)。
+# 一部の被験者だけをやり直すときは SUBJECTS_FILE (ID のリスト) や FAILED_PATTERN (失敗の原因) で絞る。例:
+#   FAILED_PATTERN='Talairach failed' RECON_FLAGS='-all -notal-check' NUM_NODES=2 submit_openbhb_train_7.4.1.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,6 +47,9 @@ RETRY_TIMEOUT="${RETRY_TIMEOUT:-0}"        # 1 なら前回時間切れの被験
 START_DELAY="${START_DELAY:-30}"           # ノード内でジョブを開始する間隔 (秒, parallel --delay)。序盤の重いステップの重なりを減らす
 MEMFREE="${MEMFREE:-0}"                    # >0 なら空きメモリが MEMFREE GB 未満のとき次の被験者を始めない (parallel --memfree)
 LIMIT="${LIMIT:-0}"                        # 0=全員 / N=先頭N人 (テスト用)
+SUBJECTS_FILE="${SUBJECTS_FILE:-}"         # 被験者 ID のリスト (1行1人)。指定するとその被験者だけを対象にする
+FAILED_PATTERN="${FAILED_PATTERN:-}"       # 指定すると、失敗した (recon-all.error がある) 被験者のうち recon-all.log が
+                                           # この正規表現 (grep -E) に合う人だけを対象にする (例: 'Talairach failed')
 DRY_RUN="${DRY_RUN:-0}"                    # 1 なら投入せず、分割結果と sbatch コマンドを表示するだけ
 FORCE_SUBMIT="${FORCE_SUBMIT:-0}"          # 1 なら同名ジョブが動いていても投入する
 
@@ -83,8 +88,23 @@ state_of() {
     fi
 }
 
+# 絞り込み: SUBJECTS_FILE にある / FAILED_PATTERN に合う失敗 (どちらも指定すれば両方を満たす人)
+if [ -n "$SUBJECTS_FILE" ]; then
+    [ -f "$SUBJECTS_FILE" ] || die "SUBJECTS_FILE not found: $SUBJECTS_FILE"
+    SUBJECTS_FILE="$(cd "$(dirname "$SUBJECTS_FILE")" && pwd)/$(basename "$SUBJECTS_FILE")"
+fi
+selected() {
+    local s="$1" sc="$OUT_DIR/$1/scripts"
+    if [ -n "$SUBJECTS_FILE" ] && ! grep -qxF "$s" <(sed 's/[[:space:]]*$//' "$SUBJECTS_FILE"); then return 1; fi
+    if [ -n "$FAILED_PATTERN" ]; then
+        [ -f "$sc/recon-all.error" ] && [ -f "$sc/recon-all.log" ] || return 1
+        grep -qE "$FAILED_PATTERN" "$sc/recon-all.log" || return 1
+    fi
+    return 0
+}
+
 TMP_LIST="$(mktemp)"; trap 'rm -f "$TMP_LIST"' EXIT
-n_all=0; n_done=0; n_timeout=0; n_missing=0
+n_all=0; n_done=0; n_timeout=0; n_missing=0; n_unselected=0
 for d in "$RAW_DIR"/sub-*; do
     [ -d "$d" ] || continue
     s="$(basename "$d")"
@@ -93,6 +113,7 @@ for d in "$RAW_DIR"/sub-*; do
     fi
     n_all=$((n_all + 1))
     [ "$LIMIT" -gt 0 ] && [ "$n_all" -gt "$LIMIT" ] && { n_all=$((n_all - 1)); break; }
+    if [ -n "$SUBJECTS_FILE$FAILED_PATTERN" ] && ! selected "$s"; then n_unselected=$((n_unselected + 1)); continue; fi
     case "$(state_of "$s")" in
         done) n_done=$((n_done + 1)) ;;
         timeout) n_timeout=$((n_timeout + 1)) ;;
@@ -101,6 +122,10 @@ for d in "$RAW_DIR"/sub-*; do
 done
 n_todo=$(wc -l < "$TMP_LIST")
 echo "FS=$FS_VERSION $DATASET/$SPLIT: subjects=$n_all (done=$n_done, timeout(skip)=$n_timeout, todo=$n_todo)$( [ "$LIMIT" -gt 0 ] && echo " LIMIT=$LIMIT")"
+if [ -n "$SUBJECTS_FILE$FAILED_PATTERN" ]; then
+    echo "  絞り込み: ${SUBJECTS_FILE:+SUBJECTS_FILE=$SUBJECTS_FILE }${FAILED_PATTERN:+FAILED_PATTERN='$FAILED_PATTERN' }→ 対象外 $n_unselected 人"
+fi
+echo "  RECON_FLAGS=$RECON_FLAGS"
 echo "  RAW_DIR=$RAW_DIR"
 echo "  OUT_DIR=$OUT_DIR"
 [ "$n_todo" -gt 0 ] || { echo "処理する被験者はいない。"; exit 0; }
@@ -153,6 +178,7 @@ fi
     echo "out_dir     $OUT_DIR"
     echo "sif_image   $SIF_IMAGE"
     echo "subjects    all=$n_all done=$n_done timeout_skip=$n_timeout todo=$n_todo limit=$LIMIT"
+    echo "select      subjects_file=${SUBJECTS_FILE:-} failed_pattern=${FAILED_PATTERN:-} unselected=$n_unselected"
     echo "nodes       $N (partition=$PARTITION cpus=$CPUS_PER_NODE mem=${MEM_PER_NODE}G time=$TIME_LIMIT array=$array)"
     echo "parallel    jobs=$JOBS threads=$THREADS_PER_JOB mem_per_job=${MEM_PER_JOB}G delay=${START_DELAY}s memfree=${MEMFREE}G"
     echo "recon       flags=$RECON_FLAGS timeout=$JOB_TIMEOUT retry_timeout=$RETRY_TIMEOUT"
