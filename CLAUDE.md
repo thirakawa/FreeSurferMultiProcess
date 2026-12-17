@@ -18,6 +18,8 @@ FreeSurferで大量のMRIデータを処理するために、GNU Parallelを活�
 | `scripts/openbhb/docker/` | OpenBHB の Docker 版 |
 | `scripts/openbhb/singularity/` | OpenBHB の Slurm + Singularity 版 |
 | `scripts/openbhb/compare_openbhb_fs.py` | OpenBHB の解析用 (実行環境によらないものはデータセットの直下) |
+| `scripts/fomo260k/extract/` | FOMO260K の zip の取り出し (マスターで bash) |
+| `scripts/fomo260k/<実行環境>/` | FOMO260K の FreeSurfer 実行スクリプト (今後作る。例: `singularity/`) |
 
 - 新しいデータセットは `scripts/<データセット名の小文字>/` を作る。イメージ (`containers/`) とライセンスはデータセットによらず共通。
 - 実行スクリプトの `PROJECT_DIR` (リポジトリの最上位) は、スクリプトの場所から `../../..` で求める。階層を変えたら合わせて直す。
@@ -116,6 +118,21 @@ Docker 版とは別のサーバー (Slurm クラスタ `mprg-cluster-master`) �
 - node01〜04 (a6000_ada, 64 論理コア) は、48並列だと他のノードの 2〜3倍遅い (2026-11 の train 処理で node02 が 1人約 19時間になり、24時間の時間切れが出た)。大きな投入では `EXCLUDE_NODES=node01,node02,node03,node04` にする。
 - 2026-11-24 に node02 の `/shared_datasets` が読み取り専用 (ro) になっていた (管理者が修正済み)。あるノードから出力先に書けないと、Slurm の出力ファイルも作れず、ジョブは即 FAILED (ExitCode 0:53) になりログも残らない。
   その場合は `EXCLUDE_NODES` でそのノードを除外する。`recon_array_job.sh` は開始時に出力先へ書き込めるかを確認する。
+
+## FOMO260K の取り出し (`scripts/fomo260k/extract/`)
+
+- 元データ: `/dataset02/mri_data/FOMO260K` (**クラスタのマスターのローカルディスクだけ**にある。計算ノードからは見えない)。
+  セッションごとに `<dataset>/<sub>/<ses>.zip` (77,589個、約 1.7TB)。
+- `extract_fomo260k_{t1w,t1w_t2w_flair,all}.sh` (本体は `fomo260k_extract.py`) で取り出す。Slurm は使わず、マスターで bash で実行する (zip 単位で並列)。
+  **元の FOMO260K の構成のまま**取り出す: `<DEST>/<dataset>/<sub>/<ses>/anat/<元のファイル名>` (OpenNeuro は `PT030_OpenNeuro/dsXXXXXX/` の下)。
+  3つの違いは取り出す範囲だけ (T1w / T1w+T2w+FLAIR / 全部。run はすべて)。T1w 用の出力先は `/shared_datasets/BrainMRIDatasets/fs_input/FOMO260K/rawdata`。
+  取り出したセッションの一覧は `<DEST>/_extract/sessions.tsv`。
+  各 dataset (`PTxxx_名前`、OpenNeuro は `PT030_OpenNeuro/dsXXXXXX`) を BIDS の1データセットとみなし、元のファイルは変えずに
+  `dataset_description.json`、`.bidsignore`、`sub-XX/sub-XX_sessions.tsv` を足す (BIDS に無い接尾辞などは元の名前のまま)。
+- FOMO260K 用の FreeSurfer 解析スクリプトはまだ無い (OpenBHB 用の `submit_recon.sh` は `RAW_DIR/sub-*/ses-1/` を前提にしているので、そのままでは使えない)。
+  FreeSurfer の出力 (`SUBJECTS_DIR`) は PTxxx ごとに分ける方針。作るときは `scripts/fomo260k/<実行環境>/` (例: `scripts/fomo260k/singularity/`) に置く。
+- `mri_info.tsv` は zip の中身と食い違う行がある (zip では `undefined/..._scan` のファイルを `anat/..._T1w` として載せている) ので、取り出す画像は zip の中身から決める。
+- 使い方は `scripts/fomo260k/extract/README.md`。Docker 版・Singularity 版のスクリプトとはファイルを共有しない。
 
 ## MRIのデータセットのパスと構造
 
