@@ -4,7 +4,7 @@
 # 環境変数: RECON_FLAGS, THREADS_PER_JOB, JOB_TIMEOUT, RETRY_TIMEOUT
 # マウント: /input (rawdata), /output (SUBJECTS_DIR)
 #
-# 判定 (scripts/docker/check_status.sh と同じ基準):
+# 判定 (scripts/openbhb/docker/check_status.sh と同じ基準):
 #   完了     : recon-all.done に END_TIME があり、それより新しい recon-all.error がない → スキップ
 #              (FreeSurfer 6 / 8 は失敗時にも "1" だけの recon-all.done を作るので、done の有無だけでは判定しない)
 #   時間切れ : recon-all.timeout がある → スキップ (RETRY_TIMEOUT=1 ならやり直す)

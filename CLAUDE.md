@@ -5,9 +5,22 @@ FreeSurferで大量のMRIデータを処理するために、GNU Parallelを活�
 主に，Dockerを使用したスクリプトとSlurm + Singularityを使用したスクリプトの2種類を開発します。
 
 **2種類のスクリプトは互いに独立させ、ファイルを共有しない** (依存関係を単純に保つため)。
-`recon_worker.sh` や `check_status.sh` のように両方で必要なものも、`scripts/docker/` と `scripts/singularity/` にそれぞれ置き、別々に修正する。
+`recon_worker.sh` や `check_status.sh` のように両方で必要なものも、`scripts/openbhb/docker/` と `scripts/openbhb/singularity/` にそれぞれ置き、別々に修正する。
 片方を直したときに、もう片方にも同じ修正が必要かは個別に判断する (Docker 版は別サーバー用で、原則として変更しない)。
-共有してよいのは、実行に関わらない `fs_license/license.txt` と解析用の `scripts/compare_openbhb_fs.py` だけ。
+共有してよいのは、実行に関わらない `fs_license/license.txt` と解析用の `scripts/openbhb/compare_openbhb_fs.py` だけ。
+
+### スクリプトの置き場所
+
+スクリプトは **`scripts/<データセット>/<実行環境>/`** に置く (データセットが上、実行環境が下)。
+
+| ディレクトリ | 内容 |
+|---|---|
+| `scripts/openbhb/docker/` | OpenBHB の Docker 版 |
+| `scripts/openbhb/singularity/` | OpenBHB の Slurm + Singularity 版 |
+| `scripts/openbhb/compare_openbhb_fs.py` | OpenBHB の解析用 (実行環境によらないものはデータセットの直下) |
+
+- 新しいデータセットは `scripts/<データセット名の小文字>/` を作る。イメージ (`containers/`) とライセンスはデータセットによらず共通。
+- 実行スクリプトの `PROJECT_DIR` (リポジトリの最上位) は、スクリプトの場所から `../../..` で求める。階層を変えたら合わせて直す。
 
 ## Docker版の情報
 
@@ -17,9 +30,9 @@ FreeSurferで大量のMRIデータを処理するために、GNU Parallelを活�
 
 FreeSurferのバージョンの観点から、6.0、7.4.1、8.2.0の3つを作成している。
 
-### スクリプト (`scripts/docker/`)
+### スクリプト (`scripts/openbhb/docker/`)
 
-`process_openbhb_<split>_<ver>.sh` (実行スクリプト)、`recon_worker.sh` (被験者1人分)、`check_status.sh` (状態の一覧)。使い方は `scripts/docker/README.md`。
+`process_openbhb_<split>_<ver>.sh` (実行スクリプト)、`recon_worker.sh` (被験者1人分)、`check_status.sh` (状態の一覧)。使い方は `scripts/openbhb/docker/README.md`。
 
 ### 作成して欲しいスクリプト
 
@@ -59,7 +72,7 @@ Docker 版とは別のサーバー (Slurm クラスタ `mprg-cluster-master`) �
 - ビルド: `containers/singularity/build.sh`。マスターノードで `--fakeroot` を使ってビルドできる (既定で付く)。
 - 保存先: `containers/singularity/freesurfer_<ver>_parallel.sif` (`.sif` は git 管理外)
 
-### スクリプト (`scripts/singularity/`)
+### スクリプト (`scripts/openbhb/singularity/`)
 
 | ファイル | 役割 |
 |---|---|
@@ -72,7 +85,7 @@ Docker 版とは別のサーバー (Slurm クラスタ `mprg-cluster-master`) �
 
 ### 実行中のジョブがあるときのスクリプト変更
 
-- `scripts/singularity/recon_worker.sh` はコンテナにファイル単位で bind され、bash は実行しながら少しずつ読み進める。
+- `scripts/openbhb/singularity/recon_worker.sh` はコンテナにファイル単位で bind され、bash は実行しながら少しずつ読み進める。
   **実行中に同じファイルをその場で書き換えると (エディタの上書き保存、`sed -i` 以外の in-place 書き込み等)、recon-all 終了後に worker がずれた位置から読んで誤動作する。**
   変更するときは、別ファイルに書いてから `mv` で差し替える (inode が変わるので、実行中のジョブは古い中身を読み続ける)。
 - `recon_array_job.sh` は sbatch 時に Slurm がコピーするので、投入後に変更しても実行中のジョブには影響しない。
@@ -80,7 +93,7 @@ Docker 版とは別のサーバー (Slurm クラスタ `mprg-cluster-master`) �
 ### イメージ・コンテナの注意
 
 - 7.4.1 / 8.2.0 のベースイメージ (RHEL 系) には `hostname` コマンドが無い。recon-all が `IsRunning.*` の `HOST` を空で書き、`check_status.sh` が実行中か判定できなくなる。
-  def で `hostname` パッケージを入れる (要再ビルド)。古いイメージでも動くよう `scripts/singularity/recon_worker.sh` が代わりのコマンドを用意する。
+  def で `hostname` パッケージを入れる (要再ビルド)。古いイメージでも動くよう `scripts/openbhb/singularity/recon_worker.sh` が代わりのコマンドを用意する。
 - singularity-ce では `--env HOME=...` で HOME を上書きできない (警告が出て無視される)。`--home /tmp` を使う。
 
 ### パス

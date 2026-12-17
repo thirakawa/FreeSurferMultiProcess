@@ -1,6 +1,6 @@
 # OpenBHB val: 公開 FreeSurfer ROI 特徴量 と 自分の recon-all 結果の比較 (数値の詳細)
 
-このファイルは [`scripts/compare_openbhb_fs.py`](../../scripts/compare_openbhb_fs.py) が自動で作る。考察は [README.md](README.md) を参照。
+このファイルは [`scripts/openbhb/compare_openbhb_fs.py`](../../scripts/openbhb/compare_openbhb_fs.py) が自動で作る。考察は [README.md](README.md) を参照。
 
 - 公開データ: `/raid/hirakawa/datasets/openBHB/val/derivatives/sub-*/ses-1/*_preproc-freesurfer_desc-{desikan,destrieux}_ROI.npy`
 - 自分の結果: `/raid/hirakawa/fs_output/openBHB/val/freesurfer_<ver>/sub-*/stats/?h.aparc(.a2009s).stats`

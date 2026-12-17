@@ -1,12 +1,12 @@
 #!/bin/bash
 # OpenBHB train (3227人) を FreeSurfer 8.2.0 で処理する (Slurm + Singularity)。
 # マスターノードで bash として実行する (sbatch しない)。被験者を NUM_NODES 個に分け、sbatch --array で投入する。
-#   scripts/singularity/submit_openbhb_train_8.2.0.sh                     # 投入
-#   DRY_RUN=1 scripts/singularity/submit_openbhb_train_8.2.0.sh           # 分割結果と sbatch コマンドの確認のみ
-#   LIMIT=2 NUM_NODES=1 scripts/singularity/submit_openbhb_train_8.2.0.sh # 先頭2人だけ1ノードで (テスト)
-#   NUM_NODES=4 CPUS_PER_NODE=64 scripts/singularity/submit_openbhb_train_8.2.0.sh   # 資源を変える
+#   scripts/openbhb/singularity/submit_openbhb_train_8.2.0.sh                     # 投入
+#   DRY_RUN=1 scripts/openbhb/singularity/submit_openbhb_train_8.2.0.sh           # 分割結果と sbatch コマンドの確認のみ
+#   LIMIT=2 NUM_NODES=1 scripts/openbhb/singularity/submit_openbhb_train_8.2.0.sh # 先頭2人だけ1ノードで (テスト)
+#   NUM_NODES=4 CPUS_PER_NODE=64 scripts/openbhb/singularity/submit_openbhb_train_8.2.0.sh   # 資源を変える
 # 再実行すると、完了済みの被験者を除いた残りだけを分割して投入する。
-# パラメータの一覧は scripts/singularity/submit_recon.sh を参照。
+# パラメータの一覧は scripts/openbhb/singularity/submit_recon.sh を参照。
 # 8.2.0: 序盤の mri_synthmorph が 1プロセス約 10GB 使う (実測)。12〜16GB を確保する。1人 平均約 3時間。
 set -euo pipefail
 

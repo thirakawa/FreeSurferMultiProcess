@@ -24,7 +24,7 @@ From: freesurfer/freesurfer:8.2.0
     parallel --version
 
     # --------------------------------------------------
-    # 実行時の bind 先 (scripts/singularity/ のジョブが使う)。
+    # 実行時の bind 先 (scripts/openbhb/singularity/ のジョブが使う)。
     # underlay が無効なクラスタでも bind できるよう、ディレクトリを作っておく。
     # --------------------------------------------------
     mkdir -p /input /output /fs_license /run_dir

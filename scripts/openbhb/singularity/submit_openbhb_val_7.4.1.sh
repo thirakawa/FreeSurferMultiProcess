@@ -1,19 +1,19 @@
 #!/bin/bash
-# OpenBHB train (3227人) を FreeSurfer 7.4.1 で処理する (Slurm + Singularity)。
+# OpenBHB val (757人) を FreeSurfer 7.4.1 で処理する (Slurm + Singularity)。
 # マスターノードで bash として実行する (sbatch しない)。被験者を NUM_NODES 個に分け、sbatch --array で投入する。
-#   scripts/singularity/submit_openbhb_train_7.4.1.sh                     # 投入
-#   DRY_RUN=1 scripts/singularity/submit_openbhb_train_7.4.1.sh           # 分割結果と sbatch コマンドの確認のみ
-#   LIMIT=2 NUM_NODES=1 scripts/singularity/submit_openbhb_train_7.4.1.sh # 先頭2人だけ1ノードで (テスト)
-#   NUM_NODES=4 CPUS_PER_NODE=64 scripts/singularity/submit_openbhb_train_7.4.1.sh   # 資源を変える
+#   scripts/openbhb/singularity/submit_openbhb_val_7.4.1.sh                     # 投入
+#   DRY_RUN=1 scripts/openbhb/singularity/submit_openbhb_val_7.4.1.sh           # 分割結果と sbatch コマンドの確認のみ
+#   LIMIT=2 NUM_NODES=1 scripts/openbhb/singularity/submit_openbhb_val_7.4.1.sh # 先頭2人だけ1ノードで (テスト)
+#   NUM_NODES=4 CPUS_PER_NODE=64 scripts/openbhb/singularity/submit_openbhb_val_7.4.1.sh   # 資源を変える
 # 再実行すると、完了済みの被験者を除いた残りだけを分割して投入する。
-# パラメータの一覧は scripts/singularity/submit_recon.sh を参照。
+# パラメータの一覧は scripts/openbhb/singularity/submit_recon.sh を参照。
 # 7.4.1: 1プロセスのピーク約 2.1GB (実測)。1人 平均約 6.5時間 (val 実測)。
 set -euo pipefail
 
 # ------------------ パラメータ (環境変数で上書き可) ------------------
 export FS_VERSION="7.4.1"
 export DATASET="openBHB"
-export SPLIT="train"
+export SPLIT="val"
 export DATA_ROOT="${DATA_ROOT:-/dataset02/mri_data/openBHB}"              # 各計算ノードのローカルディスク
 export OUTPUT_ROOT="${OUTPUT_ROOT:-/shared_datasets/BrainMRIDatasets/fs_output}"  # 共有ストレージ (NFS)
 export NUM_NODES="${NUM_NODES:-8}"              # 使用するノード数 (= 配列タスク数)

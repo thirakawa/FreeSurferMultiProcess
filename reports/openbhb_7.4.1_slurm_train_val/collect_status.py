@@ -1,6 +1,6 @@
 # reports/openbhb_7.4.1_slurm_train_val/subject_status.tsv を作るスクリプト (2026-12-02)。
 # 使い方: python3 collect_status.py > subject_status.tsv  (Slurm マスターで実行。/shared_datasets と /dataset02 が見えること)
-# 判定は scripts/singularity/check_status.sh と同じ (recon-all.done に END_TIME があり、それより新しい recon-all.error がない = done)。
+# 判定は scripts/openbhb/singularity/check_status.sh と同じ (recon-all.done に END_TIME があり、それより新しい recon-all.error がない = done)。
 import os, re, csv, sys, glob
 base='/shared_datasets/BrainMRIDatasets/fs_output/openBHB'
 site={}

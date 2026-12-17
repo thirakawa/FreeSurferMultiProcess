@@ -1,9 +1,9 @@
 #!/bin/bash
 # SUBJECTS_DIR 以下の各被験者 (sub-*) の recon-all の状態を一覧にする。
-#   scripts/singularity/check_status.sh <SUBJECTS_DIR>                     # 集計 + 完了以外の一覧
-#   scripts/singularity/check_status.sh -a <SUBJECTS_DIR>                  # 完了も含めて全員を表示
-#   scripts/singularity/check_status.sh -o <OUT_DIR> <SUBJECTS_DIR>        # 状態ごとの被験者リストを OUT_DIR に保存
-#   scripts/singularity/check_status.sh -r <RAW_DIR> <SUBJECTS_DIR>        # rawdata と比べて未着手も数える
+#   scripts/openbhb/singularity/check_status.sh <SUBJECTS_DIR>                     # 集計 + 完了以外の一覧
+#   scripts/openbhb/singularity/check_status.sh -a <SUBJECTS_DIR>                  # 完了も含めて全員を表示
+#   scripts/openbhb/singularity/check_status.sh -o <OUT_DIR> <SUBJECTS_DIR>        # 状態ごとの被験者リストを OUT_DIR に保存
+#   scripts/openbhb/singularity/check_status.sh -r <RAW_DIR> <SUBJECTS_DIR>        # rawdata と比べて未着手も数える
 #
 # 判定 (recon-all.done は FreeSurfer 8 では失敗時にも作られる ("1" だけ書かれる) ので、それだけでは判定しない)
 #   done        : recon-all.done に END_TIME があり、それより新しい recon-all.error がない

@@ -1,12 +1,12 @@
 #!/bin/bash
-# OpenBHB train を FreeSurfer 7.4.1 (Docker) で処理する。recon-all を GNU Parallel で並列実行。
-#   ./process_openbhb_train_7.4.1.sh            # 実行
-#   DRY_RUN=1 ./process_openbhb_train_7.4.1.sh  # コマンド確認のみ
-#   LIMIT=1 ./process_openbhb_train_7.4.1.sh    # 先頭1人だけ (テスト)
+# OpenBHB train を FreeSurfer 8.2.0 (Docker) で処理する。recon-all を GNU Parallel で並列実行。
+#   ./process_openbhb_train_8.2.0.sh            # 実行
+#   DRY_RUN=1 ./process_openbhb_train_8.2.0.sh  # コマンド確認のみ
+#   LIMIT=1 ./process_openbhb_train_8.2.0.sh    # 先頭1人だけ (テスト)
 set -euo pipefail
 
 # ------------------ パラメータ (環境変数で上書き可) ------------------
-FS_VERSION="7.4.1"
+FS_VERSION="8.2.0"
 SPLIT="train"
 JOBS="${JOBS:-8}"                        # 同時実行する被験者数
 MEM_PER_JOB="${MEM_PER_JOB:-6}"          # 1ジョブあたりのメモリ(GB)
@@ -16,7 +16,7 @@ JOB_TIMEOUT="${JOB_TIMEOUT:-24h}"        # 1人あたりの制限時間 (例: 24
 RETRY_TIMEOUT="${RETRY_TIMEOUT:-0}"      # 1 なら前回時間切れの被験者もやり直す
 LIMIT="${LIMIT:-0}"                      # 0=全員 / N=先頭N人
 DRY_RUN="${DRY_RUN:-0}"
-PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_DIR="${PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 DOCKER_IMAGE="${DOCKER_IMAGE:-freesurfer:${FS_VERSION}-parallel}"
 FS_LICENSE_FILE="${FS_LICENSE_FILE:-${PROJECT_DIR}/fs_license/license.txt}"
 DATA_ROOT="${DATA_ROOT:-/raid/hirakawa/datasets/openBHB}"
@@ -25,7 +25,7 @@ OUTPUT_ROOT="${OUTPUT_ROOT:-/raid/hirakawa/fs_output}"
 
 RAW_DIR="${DATA_ROOT}/${SPLIT}/rawdata"
 OUT_DIR="${OUTPUT_ROOT}/openBHB/${SPLIT}/freesurfer_${FS_VERSION}"
-WORKER="${PROJECT_DIR}/scripts/docker/recon_worker.sh"
+WORKER="${PROJECT_DIR}/scripts/openbhb/docker/recon_worker.sh"
 
 [ -d "$RAW_DIR" ] || { echo "ERROR: $RAW_DIR not found" >&2; exit 1; }
 [ "$DRY_RUN" = "1" ] || [ -f "$FS_LICENSE_FILE" ] || { echo "ERROR: license not found: $FS_LICENSE_FILE" >&2; exit 1; }

@@ -1,7 +1,7 @@
-# Docker 版 (`scripts/docker/`)
+# Docker 版 (`scripts/openbhb/docker/`)
 
 Docker コンテナ内の GNU Parallel で、被験者単位に `recon-all` を並列実行する。1台のサーバーで動かす。
-Slurm + Singularity 版 ([`scripts/singularity/`](../singularity/README.md)) とはスクリプトを共有しない。
+Slurm + Singularity 版 ([`scripts/openbhb/singularity/`](../singularity/README.md)) とはスクリプトを共有しない。
 
 | ファイル | 役割 |
 |---|---|
@@ -38,17 +38,17 @@ Slurm + Singularity 版 ([`scripts/singularity/`](../singularity/README.md)) と
 
 ```bash
 # 1. 実行内容の確認だけ (recon-all は走らない)
-DRY_RUN=1 scripts/docker/process_openbhb_val_8.2.0.sh
+DRY_RUN=1 scripts/openbhb/docker/process_openbhb_val_8.2.0.sh
 
 # 2. 1人だけ本番実行して動作確認
-LIMIT=1 scripts/docker/process_openbhb_val_8.2.0.sh
+LIMIT=1 scripts/openbhb/docker/process_openbhb_val_8.2.0.sh
 
 # 3. 全員を処理
-scripts/docker/process_openbhb_val_8.2.0.sh
+scripts/openbhb/docker/process_openbhb_val_8.2.0.sh
 
 # 長時間かかるので、ログアウトしても続けたい場合 (ログは logs_docker/ に出す。git 管理外なので初回は mkdir する)
 mkdir -p logs_docker
-nohup scripts/docker/process_openbhb_train_7.4.1.sh > logs_docker/train_7.4.1.log 2>&1 &
+nohup scripts/openbhb/docker/process_openbhb_train_7.4.1.sh > logs_docker/train_7.4.1.log 2>&1 &
 ```
 
 - スクリプト名は `process_openbhb_<split>_<FreeSurferバージョン>.sh` (split は `train` / `val`)。
@@ -63,7 +63,7 @@ nohup scripts/docker/process_openbhb_train_7.4.1.sh > logs_docker/train_7.4.1.lo
 
 ```bash
 # OpenBHB val 8.2.0
-JOBS=60 MEM_PER_JOB=8 nohup scripts/docker/process_openbhb_val_8.2.0.sh > logs_docker/val_8.2.0.log 2>&1 &
+JOBS=60 MEM_PER_JOB=8 nohup scripts/openbhb/docker/process_openbhb_val_8.2.0.sh > logs_docker/val_8.2.0.log 2>&1 &
 ```
 
 ## パラメータ
@@ -71,7 +71,7 @@ JOBS=60 MEM_PER_JOB=8 nohup scripts/docker/process_openbhb_val_8.2.0.sh > logs_d
 環境変数で上書きできる。スクリプト冒頭の既定値を直接編集してもよい。
 
 ```bash
-JOBS=4 MEM_PER_JOB=8 scripts/docker/process_openbhb_train_8.2.0.sh
+JOBS=4 MEM_PER_JOB=8 scripts/openbhb/docker/process_openbhb_train_8.2.0.sh
 ```
 
 | 変数 | 既定値 | 説明 |
@@ -123,10 +123,10 @@ CPU は 1ジョブあたり 1 コア (`THREADS_PER_JOB=1`) が基本。メモリ
 
 ```bash
 # 制限時間を 36 時間にする
-JOB_TIMEOUT=36h JOBS=60 nohup scripts/docker/process_openbhb_val_6.0.sh > logs_docker/val_6.0.log 2>&1 &
+JOB_TIMEOUT=36h JOBS=60 nohup scripts/openbhb/docker/process_openbhb_val_6.0.sh > logs_docker/val_6.0.log 2>&1 &
 
 # 時間切れになった被験者だけ、制限時間を延ばしてやり直す (完了済みはスキップされる)
-RETRY_TIMEOUT=1 JOB_TIMEOUT=72h scripts/docker/process_openbhb_val_6.0.sh
+RETRY_TIMEOUT=1 JOB_TIMEOUT=72h scripts/openbhb/docker/process_openbhb_val_6.0.sh
 ```
 
 ## 入出力
@@ -146,16 +146,16 @@ RETRY_TIMEOUT=1 JOB_TIMEOUT=72h scripts/docker/process_openbhb_val_6.0.sh
 
 ## 進捗と失敗の確認 (`check_status.sh`)
 
-`scripts/docker/check_status.sh` に `SUBJECTS_DIR` を渡すと、各被験者の状態を集計して一覧にする。
+`scripts/openbhb/docker/check_status.sh` に `SUBJECTS_DIR` を渡すと、各被験者の状態を集計して一覧にする。
 実行中でも使える (`SUBJECTS_DIR` の中は読むだけで変更しない)。
 
 ```bash
 O=/raid/hirakawa/fs_output/openBHB/val/freesurfer_8.2.0
 
-scripts/docker/check_status.sh $O                  # 集計 + 完了以外の被験者の一覧
-scripts/docker/check_status.sh -a $O               # 完了した被験者も含めて全員を表示
-scripts/docker/check_status.sh -r /raid/hirakawa/datasets/openBHB/val/rawdata $O   # 未着手の被験者も数える
-scripts/docker/check_status.sh -o ~/status_val820 $O   # 状態ごとの被験者リストを保存
+scripts/openbhb/docker/check_status.sh $O                  # 集計 + 完了以外の被験者の一覧
+scripts/openbhb/docker/check_status.sh -a $O               # 完了した被験者も含めて全員を表示
+scripts/openbhb/docker/check_status.sh -r /raid/hirakawa/datasets/openBHB/val/rawdata $O   # 未着手の被験者も数える
+scripts/openbhb/docker/check_status.sh -o ~/status_val820 $O   # 状態ごとの被験者リストを保存
 ```
 
 | オプション | 説明 |

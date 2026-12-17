@@ -1,7 +1,7 @@
-# Slurm + Singularity 版 (`scripts/singularity/`)
+# Slurm + Singularity 版 (`scripts/openbhb/singularity/`)
 
 Slurm クラスタで、OpenBHB train などを **複数ノードに分けて** `recon-all` で処理する。既定パスはこのクラスタ (`mprg-cluster-master`) に合わせてある。
-Docker 版 ([`scripts/docker/`](../docker/README.md)) とはスクリプトを共有しない。開発・動作確認は FreeSurfer 7.4.1 で行う。
+Docker 版 ([`scripts/openbhb/docker/`](../docker/README.md)) とはスクリプトを共有しない。開発・動作確認は FreeSurfer 7.4.1 で行う。
 
 | ファイル | 役割 |
 |---|---|
@@ -24,18 +24,18 @@ containers/singularity/build.sh              # 6.0 / 7.4.1 / 8.2.0 → container
 containers/singularity/build.sh 7.4.1        # 1つだけ (開発・テストは 7.4.1 を使う)
 
 # 2. 分割結果と sbatch コマンドの確認 (投入しない)
-DRY_RUN=1 scripts/singularity/submit_openbhb_train_7.4.1.sh
+DRY_RUN=1 scripts/openbhb/singularity/submit_openbhb_train_7.4.1.sh
 
 # 3. 先頭2人を1ノードでテスト
-LIMIT=2 NUM_NODES=1 scripts/singularity/submit_openbhb_train_7.4.1.sh
+LIMIT=2 NUM_NODES=1 scripts/openbhb/singularity/submit_openbhb_train_7.4.1.sh
 
 # 4. 本番 (既定: 8ノード × 32 CPU)。マスターで bash として実行する (sbatch しない)
-scripts/singularity/submit_openbhb_train_7.4.1.sh
-NUM_NODES=6 CPUS_PER_NODE=48 EXCLUDE_NODES=node01 scripts/singularity/submit_openbhb_train_7.4.1.sh
+scripts/openbhb/singularity/submit_openbhb_train_7.4.1.sh
+NUM_NODES=6 CPUS_PER_NODE=48 EXCLUDE_NODES=node01 scripts/openbhb/singularity/submit_openbhb_train_7.4.1.sh
 
 # 5. 進捗
 squeue -u $USER
-scripts/singularity/check_status.sh /shared_datasets/BrainMRIDatasets/fs_output/openBHB/train/freesurfer_7.4.1
+scripts/openbhb/singularity/check_status.sh /shared_datasets/BrainMRIDatasets/fs_output/openBHB/train/freesurfer_7.4.1
 ```
 
 - 入力は `/dataset02/mri_data/openBHB` (各計算ノードのローカルディスク)、出力は
@@ -45,7 +45,7 @@ scripts/singularity/check_status.sh /shared_datasets/BrainMRIDatasets/fs_output/
 - 失敗した被験者の一部だけを、オプションを変えてやり直すときは `FAILED_PATTERN` / `SUBJECTS_FILE` で絞る。例 (Talairach のチェックで失敗した人を `-notal-check` で):
   ```bash
   FAILED_PATTERN='Talairach failed' RECON_FLAGS='-all -notal-check' NUM_NODES=2 CPUS_PER_NODE=48 \
-    EXCLUDE_NODES=node01,node02,node03,node04 scripts/singularity/submit_openbhb_train_7.4.1.sh
+    EXCLUDE_NODES=node01,node02,node03,node04 scripts/openbhb/singularity/submit_openbhb_train_7.4.1.sh
   ```
   前回のログは被験者の `scripts/prev_<日時>/` に退避され、既存の結果から `recon-all -s <sub>` でやり直す。
   途中で止まった・失敗した被験者は、同じスクリプトをもう一度実行すれば残りだけが投入される。
@@ -110,10 +110,10 @@ Slurm 用のパラメータ (環境変数で上書き。`submit_openbhb_train_<v
 
 ```bash
 O=/shared_datasets/BrainMRIDatasets/fs_output/openBHB/train/freesurfer_7.4.1
-scripts/singularity/check_status.sh $O                 # 集計 + 完了以外の被験者の一覧
-scripts/singularity/check_status.sh -a $O              # 完了した被験者も含めて全員
-scripts/singularity/check_status.sh -r /dataset02/mri_data/openBHB/train/rawdata $O   # 未着手も数える
-scripts/singularity/check_status.sh -o ~/status_train741 $O   # 状態ごとの被験者リストを保存
+scripts/openbhb/singularity/check_status.sh $O                 # 集計 + 完了以外の被験者の一覧
+scripts/openbhb/singularity/check_status.sh -a $O              # 完了した被験者も含めて全員
+scripts/openbhb/singularity/check_status.sh -r /dataset02/mri_data/openBHB/train/rawdata $O   # 未着手も数える
+scripts/openbhb/singularity/check_status.sh -o ~/status_train741 $O   # 状態ごとの被験者リストを保存
 ```
 
 | 状態 | 判定 |

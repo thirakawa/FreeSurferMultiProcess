@@ -1,7 +1,7 @@
 # OpenBHB val: 公開 FreeSurfer 特徴量と自分の解析結果 (6.0 / 7.4.1 / 8.2.0) の比較
 
 - 作成日: 2026-11-24
-- 数値の詳細: [`summary.md`](summary.md) ([`scripts/compare_openbhb_fs.py`](../../scripts/compare_openbhb_fs.py) の出力)
+- 数値の詳細: [`summary.md`](summary.md) ([`scripts/openbhb/compare_openbhb_fs.py`](../../scripts/openbhb/compare_openbhb_fs.py) の出力)
 - データ:
   - [`roi_metrics.tsv`](roi_metrics.tsv): バージョン × アトラス × チャンネル × ROI ごとの一致度
   - [`subject_metrics.tsv`](subject_metrics.tsv): バージョン × 被験者ごとの一致度 (Desikan の厚さ・面積)
@@ -109,6 +109,6 @@
 ## 再実行の方法
 
 ```bash
-python3 scripts/compare_openbhb_fs.py --split val --versions 6.0 7.4.1 8.2.0 \
+python3 scripts/openbhb/compare_openbhb_fs.py --split val --versions 6.0 7.4.1 8.2.0 \
     --out reports/openbhb_val_vs_published_freesurfer
 ```

@@ -15,7 +15,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="${PROJECT_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+PROJECT_DIR="${PROJECT_DIR:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 
 # ------------------ パラメータ (環境変数で上書き可) ------------------
 : "${FS_VERSION:?FS_VERSION is required}"
@@ -192,4 +192,4 @@ echo "  ログ: $RUN_DIR"
 echo "        run_info.txt (投入内容) / slurm/slurm_${jobid}_<タスク番号>.out (各ノードの出力) / joblog/ / results/"
 echo "  ※ slurm/*.out が作られずに FAILED (ExitCode 0:53) になったら、そのノードから出力先に書き込めていない。"
 echo "     sacct -j $jobid -o JobID,State,NodeList,ExitCode で確認し、EXCLUDE_NODES にそのノードを加える"
-echo "  確認: squeue -u $USER -n $JOB_NAME ;  scripts/singularity/check_status.sh $OUT_DIR"
+echo "  確認: squeue -u $USER -n $JOB_NAME ;  scripts/openbhb/singularity/check_status.sh $OUT_DIR"

@@ -7,7 +7,7 @@
 自分の結果: <OUTPUT_ROOT>/openBHB/<split>/freesurfer_<ver>/sub-*/stats/?h.aparc.stats, ?h.aparc.a2009s.stats
 
 使い方:
-  python3 scripts/compare_openbhb_fs.py [--split val] [--versions 6.0 7.4.1 8.2.0] [--out reports/openbhb_<split>_vs_published_freesurfer]
+  python3 scripts/openbhb/compare_openbhb_fs.py [--split val] [--versions 6.0 7.4.1 8.2.0] [--out reports/openbhb_<split>_vs_published_freesurfer]
 出力 (--out):
   summary.md                まとめ (Markdown) (チャンネル別の一致度、バージョン比較、サイト別、外れ値)
   roi_metrics.tsv           バージョン x アトラス x チャンネル x ROI ごとの一致度
@@ -163,7 +163,7 @@ def main():
     P = lines.append
     P(f"# OpenBHB {a.split}: 公開 FreeSurfer ROI 特徴量 と 自分の recon-all 結果の比較 (数値の詳細)")
     P("")
-    P(f"このファイルは [`scripts/compare_openbhb_fs.py`](../../scripts/compare_openbhb_fs.py) が自動で作る。"
+    P(f"このファイルは [`scripts/openbhb/compare_openbhb_fs.py`](../../scripts/openbhb/compare_openbhb_fs.py) が自動で作る。"
       "考察は [README.md](README.md) を参照。")
     P("")
     P(f"- 公開データ: `{deriv}/sub-*/ses-1/*_preproc-freesurfer_desc-{{desikan,destrieux}}_ROI.npy`")

@@ -4,7 +4,7 @@
 - 対象:
   - train (3227人): `/shared_datasets/BrainMRIDatasets/fs_output/openBHB/train/freesurfer_7.4.1` (Slurm + Singularity で処理)
   - val (757人): `/shared_datasets/BrainMRIDatasets/fs_output/openBHB/val/freesurfer_7.4.1` (別サーバーの Docker で処理。Talairach の失敗分だけ Slurm + Singularity で再解析)
-- 判定: [`scripts/singularity/check_status.sh`](../../scripts/singularity/check_status.sh) と同じ基準
+- 判定: [`scripts/openbhb/singularity/check_status.sh`](../../scripts/openbhb/singularity/check_status.sh) と同じ基準
   (`recon-all.done` に `END_TIME` があり、それより新しい `recon-all.error` がない = 完了)
 - 被験者ごとの表: [`subject_status.tsv`](subject_status.tsv) (3984人。作成スクリプト: [`collect_status.py`](collect_status.py))
 
@@ -87,7 +87,7 @@ val の中断 1人 (`sub-547107069770`) は、Docker での処理が Fix Topolog
   ```bash
   FAILED_PATTERN='Talairach failed' RECON_FLAGS='-all -notal-check' NUM_NODES=2 CPUS_PER_NODE=48 \
     EXCLUDE_NODES=node01,node02,node03,node04 PARTITION=a6000_ada,a6000,a100,pro6000,rtx8000 \
-    bash scripts/singularity/submit_openbhb_train_7.4.1.sh       # val は submit_openbhb_val_7.4.1.sh (NUM_NODES=1 CPUS_PER_NODE=8)
+    bash scripts/openbhb/singularity/submit_openbhb_train_7.4.1.sh       # val は submit_openbhb_val_7.4.1.sh (NUM_NODES=1 CPUS_PER_NODE=8)
   ```
 - val は Docker (`freesurfer_7.4.1` イメージ) で処理した結果を、Singularity イメージで再解析した。
   FreeSurfer のビルド (`freesurfer-linux-centos8_x86_64-7.4.1-20230613-7eb8460`)、`SUBJECTS_DIR=/output`、
